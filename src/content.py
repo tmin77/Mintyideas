@@ -26,7 +26,8 @@ SOCIALS = [
     ("TikTok @429toomanytabs", "https://www.tiktok.com/@429toomanytabs"),
     ("TikTok @arcadianail", "https://www.tiktok.com/@arcadianail"),
     ("YouTube", "https://www.youtube.com/@429toomanytabs"),
-    # ("LinkedIn", "https://www.linkedin.com/in/YOUR-HANDLE"),  # add Tyler's LinkedIn URL
+    ("LinkedIn", "https://www.linkedin.com/in/tylerminear/"),
+    ("Substack", "https://substack.com/@429toomanytabs"),
 ]
 
 SERVICES = [

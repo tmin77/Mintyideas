@@ -23,7 +23,7 @@ Running record of the mintyideas.com revamp. Every session reads this first and 
 ### 2026-12-01: Phases 1 and 2 (plan, foundations, quick fixes)
 Branch: revamp/01-02-foundations
 - Added CLAUDE.md (standing brief), this log, and docs/revamp-plan.md (sitemap and page outlines).
-- content.py: EMAIL_GENERAL and EMAIL_COLLABS, GA_MEASUREMENT_ID, BOOKING_URL, REDIRECTS, TESTIMONIALS. SOCIALS filled with the three TikToks and YouTube.
+- content.py: EMAIL_GENERAL and EMAIL_COLLABS, GA_MEASUREMENT_ID, BOOKING_URL, REDIRECTS, TESTIMONIALS. SOCIALS filled with the three TikToks, YouTube, LinkedIn, and Substack.
 - New src/checks.py, run by build.py: placeholder lint (bracketed text, @yourbrand, lorem, TODO, TBD, "Add profile link", em dashes) and a local link check. A failing check stops the deploy. Tested by planting "[test placeholder]": the build failed as intended.
 - Redirect pages are written for every REDIRECTS entry (none yet).
 - Sample text removed: the home testimonial is hidden until TESTIMONIALS has a real quote; the phone mockup shows @imarcadia and the real 3.3M video numbers; the empty Posit Instagram card is hidden.
@@ -31,7 +31,6 @@ Branch: revamp/01-02-foundations
 - Confirmed collabs@mintyideas.com receives mail (it lands in the Tyler@mintyideas.com mailbox).
 
 ## Open items
-- Tyler's LinkedIn and Substack URLs for SOCIALS.
 - Full URLs for the two Posit short links (tiktok.com/t/ZPLNYdqtt and tiktok.com/t/ZPLNYUUTk). Needed in Phase 6.
 - GA4 Measurement ID. Needed in Phase 8.
 - Assets for Phases 4 and 6: UGC samples, product photos, demos, headshot, creator stats, starting price.
