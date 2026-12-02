@@ -49,7 +49,7 @@ def business_node():
         "@id": BUSINESS_ID,
         "name": BRAND,
         "url": DOMAIN + "/",
-        "email": EMAIL,
+        "email": EMAIL_GENERAL,
         "logo": DOMAIN + "/logo.png",
         "image": DOMAIN + "/og-image.png",
         "description": "Marketing consultancy specializing in short-form video content creation and community growth on TikTok, LinkedIn, and YouTube, plus marketing strategy consulting and website revamps with SEO and AEO.",
@@ -67,7 +67,7 @@ def business_node():
     return node
 def person_node():
     n = {"@type": "Person", "@id": PERSON_ID, "name": FOUNDER, "jobTitle": "Founder and Marketing Consultant",
-         "worksFor": {"@id": BUSINESS_ID}, "url": url("about"), "email": EMAIL,
+         "worksFor": {"@id": BUSINESS_ID}, "url": url("about"), "email": EMAIL_GENERAL,
          "knowsAbout": ["Short-form video", "TikTok", "LinkedIn", "YouTube", "Campaign marketing", "Account-based marketing", "Paid media", "Marketing automation"],
          "homeLocation": {"@type": "Place", "name": f"{CITY}, Arizona"}}
     if SOCIALS:
@@ -105,7 +105,8 @@ def footer():
 <div class="foot-grid">
 <div><a class="brand" href="{L("home")}">{LEAF}<span class="brand-name">minty <i>ideas</i></span></a>
 <p>Marketing consulting, short-form video, and community growth on TikTok, LinkedIn, and YouTube. Based in {CITY}, Arizona. Working with clients everywhere.</p>
-<p><a class="email-line" style="font-size:1.25rem" href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+<p><a class="email-line" style="font-size:1.25rem" href="mailto:{EMAIL_GENERAL}">{EMAIL_GENERAL}</a></p>
+<p>Brand collabs and UGC: <a class="email-line" href="mailto:{EMAIL_COLLABS}">{EMAIL_COLLABS}</a></p></div>
 <div><h4>Services</h4><ul>{svc}</ul></div>
 <div><h4>Company</h4><ul><li><a href="{L("work")}">Work</a></li><li><a href="{L("about")}">About Tyler</a></li><li><a href="{L("faq")}">FAQ</a></li><li><a href="{L("contact")}">Contact</a></li>{soc}</ul></div>
 </div>
@@ -117,7 +118,7 @@ def cta(heading="Let's make something people <em>want</em> to watch.", body="Tel
 <span class="eyebrow">Work with Minty Ideas</span>
 <h2>{heading}</h2><p>{body}</p>
 <div class="row"><a class="btn btn-primary" href="{L("contact")}">Start a project <span class="arrow">&rarr;</span></a></div>
-<a class="email-line" href="mailto:{EMAIL}">{EMAIL}</a>
+<a class="email-line" href="mailto:{EMAIL_GENERAL}">{EMAIL_GENERAL}</a>
 </div></div></section>'''
 
 def page(key, title, desc, body, schema_nodes, active=None, noindex=False):
@@ -208,7 +209,15 @@ RETENTION_SVG = '''<svg viewBox="0 0 200 92" role="img" aria-label="Illustrative
 </svg>'''
 
 # ---------- pages ----------
+def testimonials_html():
+    # Renders nothing until TESTIMONIALS in content.py has a real quote.
+    return "".join(
+        f'<figure class="quote"><blockquote>{e(t["quote"])}</blockquote><figcaption><cite>{e(t["name"])}, {e(t["title"])}, {e(t["company"])}</cite></figcaption></figure>'
+        for t in TESTIMONIALS)
+
 def build_home():
+    global TOP
+    TOP = max(WORK_VIDEOS, key=lambda v: v["views"])
     title = "Minty Ideas | Short-Form Video and Social Media Marketing Consultant"
     desc = "Minty Ideas is a marketing consultancy specializing in short-form video and community growth on TikTok, LinkedIn, and YouTube, plus strategy and website revamps. Based in Tempe, AZ."
     home_faqs = GENERAL_FAQS[:1] + GENERAL_FAQS[3:5] + GENERAL_FAQS[6:8]
@@ -226,8 +235,8 @@ def build_home():
 <div class="progress"><span></span></div>
 <div class="tag">For You</div>
 <div class="captions"><p>Your first three seconds decide <em>everything.</em></p><p>So we script the hook <em>first.</em></p><p>Then we give them a reason to <em>stay.</em></p></div>
-<div class="rail"><span></span><small>12.4K</small><span></span><small>318</small><span></span><small>Share</small></div>
-<div class="handle"><b>@yourbrand</b>Short-form video, made to be watched to the end.</div>
+<div class="rail"><span></span><small>{fmt(TOP["likes"])}</small><span></span><small>{fmt(TOP["comments"])}</small><span></span><small>Share</small></div>
+<div class="handle"><b>{e(TOP["account"])}</b>{fmt(TOP["views"])} views on one video.</div>
 </div></div>
 <div class="float-card"><div class="label">Retention curve</div>{RETENTION_SVG}</div>
 </div>
@@ -271,7 +280,7 @@ def build_home():
 <div class="stat"><b>{fmt(max(v["views"] for v in WORK_VIDEOS))}</b><span>views on a single personal TikTok, with {fmt(max(WORK_VIDEOS, key=lambda v: v["views"])["comments"])} comments</span></div>
 <div class="stat"><b>{fmt(totals("brand")[0])}</b><span>views on TikToks made for Posit PBC, a B2B data science company</span></div>
 </div>
-<figure class="quote"><blockquote>[Client testimonial: one or two sentences about what changed after working with Minty Ideas.]</blockquote><figcaption><cite>[Client name, title, company]</cite></figcaption></figure>
+{testimonials_html()}
 </div></section>
 
 <section class="paper"><div class="wrap split">
@@ -383,7 +392,7 @@ def build_faq():
     body = f'''
 <section class="page-hero"><div class="wrap">{crumbs_html(trail)}<div class="hero-copy">
 <span class="eyebrow">FAQ</span><h1>Frequently asked <em>questions</em></h1>
-<p class="answer">Quick answers about Minty Ideas, a marketing consultancy in Tempe, Arizona that specializes in short-form video and community growth on TikTok, LinkedIn, and YouTube. Have a question that is not here? Email {EMAIL}.</p>
+<p class="answer">Quick answers about Minty Ideas, a marketing consultancy in Tempe, Arizona that specializes in short-form video and community growth on TikTok, LinkedIn, and YouTube. Have a question that is not here? Email {EMAIL_GENERAL}.</p>
 </div></div></section>
 <section><div class="wrap split">
 <div class="section-head" style="margin:0"><span class="eyebrow">General</span><h2>Working together</h2></div>
@@ -399,18 +408,18 @@ def build_faq():
 
 def build_contact():
     title = "Contact Minty Ideas | Book a Marketing Consultation"
-    desc = f"Contact Minty Ideas to talk about short-form video, TikTok, LinkedIn, or YouTube growth, marketing strategy, or a website revamp. Email {EMAIL}."
+    desc = f"Contact Minty Ideas to talk about short-form video, TikTok, LinkedIn, or YouTube growth, marketing strategy, or a website revamp. Email {EMAIL_GENERAL}."
     trail = [("Home", "home"), ("Contact", "contact")]
     chips = "".join(f'<label><input type="checkbox" name="services" value="{e(s["short"])}" id="svc-{s["key"]}"> {e(s["short"].capitalize() if s["short"][0].islower() else s["short"])}</label>' for s in SERVICES)
-    # GitHub Pages is static, so FormSubmit (formsubmit.co) emails each submission to EMAIL.
-    action = f' action="https://formsubmit.co/{EMAIL}"' if MODE == "prod" else ""
+    # GitHub Pages is static, so FormSubmit (formsubmit.co) emails each submission to EMAIL_GENERAL.
+    action = f' action="https://formsubmit.co/{EMAIL_GENERAL}"' if MODE == "prod" else ""
     hidden = (f'<input type="hidden" name="_next" value="{url("contact")}?sent=1">'
               '<input type="hidden" name="_subject" value="New inquiry from mintyideas.com">'
               '<input type="hidden" name="_template" value="table">') if MODE == "prod" else ""
     body = f'''
 <section class="page-hero"><div class="wrap">{crumbs_html(trail)}<div class="hero-copy">
 <span class="eyebrow">Contact</span><h1>Let's talk about your <em>growth</em>.</h1>
-<p class="answer">To work with Minty Ideas, fill out the form below or email {EMAIL}. Share what you are working on and which platforms matter most, and you will hear back within two business days to set up a free intro call.</p>
+<p class="answer">To work with Minty Ideas, fill out the form below or email {EMAIL_GENERAL}. Share what you are working on and which platforms matter most, and you will hear back within two business days to set up a free intro call.</p>
 </div></div></section>
 <section><div class="wrap split">
 <form class="contact" name="contact" method="POST"{action}>
@@ -432,7 +441,7 @@ def build_contact():
 <p class="form-note" hidden></p>
 </form>
 <aside class="contact-aside">
-<div class="box"><span class="eyebrow">Email</span><a class="email-line" href="mailto:{EMAIL}">{EMAIL}</a><p>Prefer email? Write directly. Replies within two business days.</p></div>
+<div class="box"><span class="eyebrow">Email</span><a class="email-line" href="mailto:{EMAIL_GENERAL}">{EMAIL_GENERAL}</a><p>Prefer email? Write directly. Replies within two business days.</p></div>
 <div class="box"><span class="eyebrow">Location</span><h3>{CITY}, Arizona</h3><p>Working remotely with clients across the United States.</p></div>
 <div class="box"><span class="eyebrow">What happens next</span><p>1. You send a note. 2. We hop on a 30-minute intro call. 3. You get a written proposal with scope and pricing.</p></div>
 </aside>
@@ -531,7 +540,7 @@ def build_work():
     filt = "".join(f'<button type="button" class="filter" data-filter="{g}" aria-pressed="{"true" if g == "all" else "false"}">{n}</button>' for g, n in groups if g == "all" or any(v["group"] == g for v in WORK_VIDEOS))
     chans = "".join(
         (f'<a class="chan" href="{u}" target="_blank" rel="noopener"><span class="vc-plat">{n}</span><strong>{e(h)}</strong><span>View channel &rarr;</span></a>' if u
-         else f'<div class="chan vc-empty"><span class="vc-plat">{n}</span><strong>{e(h)}</strong><span>[Add profile link]</span></div>')
+         else "")
         for n, h, u in BRAND_CHANNELS)
     body = f"""
 <section class="page-hero"><div class="wrap">{crumbs_html(trail)}<div class="hero-copy">
@@ -602,7 +611,18 @@ def build(mode):
             shutil.copy(os.path.join(assets, f), base)
     if mode == "prod":
         write_seo_files(base)
+        write_redirects(base)
     return base
+
+def write_redirects(base):
+    # One small page per old URL in REDIRECTS, so old links and search results still land somewhere useful.
+    for old, new in REDIRECTS.items():
+        dest = new if new.startswith("http") else DOMAIN + new
+        stub = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved | {BRAND}</title>'
+                f'<link rel="canonical" href="{dest}"><meta name="robots" content="noindex">'
+                f'<meta http-equiv="refresh" content="0; url={new}"></head>'
+                f'<body><p>This page moved. <a href="{new}">Continue to the new page</a>.</p></body></html>')
+        write(os.path.join(base, old.strip("/"), "index.html"), stub)
 
 def write_seo_files(base):
     keys = list(PAGES.keys())
@@ -616,7 +636,7 @@ def write_seo_files(base):
     faq_lines = "\n".join(f"### {q}\n{a}\n" for q, a in GENERAL_FAQS)
     write(os.path.join(base, "llms.txt"), f"""# {BRAND}
 
-> {BRAND} is a marketing consultancy founded by {FOUNDER} and based in {CITY}, Arizona. It specializes in short-form video content creation and growing engaged communities on TikTok, LinkedIn, and YouTube, and also offers marketing strategy consulting and website revamps with SEO and answer engine optimization (AEO). Contact: {EMAIL}.
+> {BRAND} is a marketing consultancy founded by {FOUNDER} and based in {CITY}, Arizona. It specializes in short-form video content creation and growing engaged communities on TikTok, LinkedIn, and YouTube, and also offers marketing strategy consulting and website revamps with SEO and answer engine optimization (AEO). Contact: {EMAIL_GENERAL}.
 
 ## Services
 
@@ -634,7 +654,7 @@ def write_seo_files(base):
 - Business name: {BRAND}
 - Founder: {FOUNDER}
 - Location: {CITY}, Arizona, USA (serves clients remotely across the United States)
-- Email: {EMAIL}
+- Email: {EMAIL_GENERAL}
 - Website: {DOMAIN}
 - Specialties: short-form video, TikTok marketing, LinkedIn content strategy and ghostwriting, YouTube and YouTube Shorts growth, community management, B2B marketing strategy, website revamps, SEO, AEO
 
@@ -648,5 +668,9 @@ def write_seo_files(base):
     write(os.path.join(base, "CNAME"), DOMAIN.split("://", 1)[1] + "\n")
 
 if __name__ == "__main__":
-    print(build("prod"))
+    import sys, checks
+    site = build("prod")
+    print(site)
     print(build("preview"))
+    if not checks.run(site, DOMAIN):
+        sys.exit(1)
