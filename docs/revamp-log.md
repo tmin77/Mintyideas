@@ -30,7 +30,18 @@ Branch: revamp/01-02-foundations
 - Footer now lists collabs@mintyideas.com for brand collabs and UGC, plus social links.
 - Confirmed collabs@mintyideas.com receives mail (it lands in the Tyler@mintyideas.com mailbox).
 
+### 2026-12-02: Phase 3 (nav, mobile menu, footer, home page)
+Branch: revamp/03-home
+- Nav: Work, Brand content, Collabs, Consulting, About, plus "Get in touch". Items appear once their page exists. Until Phase 5, Consulting points at /services/. Until Phase 4, Brand content and Collabs are hidden and "Pitch a collab" goes to /contact/.
+- Mobile menu: a Menu button opens a full-width panel. Focus moves to the first link, Esc closes it and returns focus to the button. Without JavaScript the links wrap under the logo. The sideways-scrolling strip is gone.
+- Footer: brand blurb for both offers, both inboxes labeled, Work with me, About, and Follow columns.
+- Home: new hero copy and two buttons (Pitch a collab, Get strategy help); proof line computed from WORK_VIDEOS; a two-half offers section (brands on dark, teams on paper); 4 featured videos flagged in content.py; process steps reworded for both offers; about copy covers both audiences; HOME_FAQS (2 per offer); closing call to action with both paths and both emails.
+- Removed from home: the six-service grid, the platform strip, the Results stat cards (the proof line replaces them), and "The approach" (hook, payoff, loop). Reuse that section on /content/ or /consulting/.
+- New content.py fields: HEADSHOT (initials show until set), HOME_FAQS, "featured" on work items.
+- Checked at 375px and 1280px: no horizontal scroll, menu opens, focuses, and closes on Esc.
+
 ## Open items
 - Full URLs for the two Posit short links (tiktok.com/t/ZPLNYdqtt and tiktok.com/t/ZPLNYUUTk). Needed in Phase 6.
 - GA4 Measurement ID. Needed in Phase 8.
+- Headshot (set HEADSHOT in content.py) and a short UGC clip for the hero phone, if Tyler wants one.
 - Assets for Phases 4 and 6: UGC samples, product photos, demos, headshot, creator stats, starting price.

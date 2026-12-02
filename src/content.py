@@ -213,9 +213,20 @@ SERVICES = [
 
 PROCESS = [
     # (word as shown, italic?, image, step name, description)
-    ("ideate", False, "rain-ripples", "Audit and strategy", "I review your channels, content, and analytics, then we agree on audience, positioning, platforms, content pillars, and the numbers we will track."),
-    ("create", True, "liquid-light", "Content and creative", "Hooks, scripts, filming direction, edits, posts, and pages, made on a schedule your team can sustain."),
-    ("share.", False, "amber-glass", "Distribution and community", "Publishing, engagement, and community management, plus a monthly read-out on what performed and what we make next."),
+    ("ideate", False, "rain-ripples", "Brief and strategy", "Brands: we agree on the product story, deliverables, and where the content will run. Teams: I audit your channels, then we set audience, content pillars, and the numbers we track."),
+    ("create", True, "liquid-light", "Content and creative", "Hooks, scripts, shoots, and edits. UGC, product photos, and demos for brands. A content system your team can keep up for everyone else."),
+    ("share.", False, "amber-glass", "Delivery and growth", "Brands get finished files, ready to post. Teams get publishing, community management, and a monthly read-out on what worked and what to make next."),
+]
+
+# Optional headshot filename in src/assets (e.g. "tyler.webp"). Initials show until it is set.
+HEADSHOT = ""
+
+# Home page FAQ preview: two questions per offer.
+HOME_FAQS = [
+    ("Do you make UGC for brands?", "Yes. I make UGC videos, product photos, and demos and tutorials that brands post on their own channels. Send a note through the collab form with your product and what you need."),
+    ("Can you feature my product on your channels?", "Yes. I post skincare, beauty, and fragrance on TikTok as @imarcadia, Korean nail art as @arcadianail, and video essays as @429toomanytabs on TikTok and YouTube Shorts. Ask for my media kit through the collab form for audience numbers and rates."),
+    ("Can you create the content for us, or only advise?", "Both. Some teams want a strategy and coaching so they can create in-house. Others want done-for-you content. Many use a mix of the two."),
+    ("Do you offer one-time projects?", "Yes. Social audits and strategy sprints can be one-time projects. Ongoing growth work usually runs as a monthly retainer, because consistency is what drives results."),
 ]
 
 GENERAL_FAQS = [
@@ -242,16 +253,16 @@ WORK_VIDEOS = [
     # "title" is optional: add a few words about each video and it shows on the card.
     # Short links (tiktok.com/t/...) open the video on TikTok. Full links (tiktok.com/@handle/video/123...)
     # also play right on the page. Run `python3 resolve_links.py` once to convert short links automatically.
-    {"group": "personal", "platform": "tiktok", "account": "@imarcadia", "url": "https://www.tiktok.com/@imarcadia/video/7306933479353175326", "title": "", "views": 3_300_000, "likes": 292_700, "comments": 1336},
-    {"group": "personal", "platform": "tiktok", "account": "@imarcadia", "url": "https://www.tiktok.com/@imarcadia/video/7512230746132614430", "title": "", "views": 107_400, "likes": 5424, "comments": 122},
+    {"group": "personal", "platform": "tiktok", "account": "@imarcadia", "url": "https://www.tiktok.com/@imarcadia/video/7306933479353175326", "title": "", "views": 3_300_000, "likes": 292_700, "comments": 1336, "featured": True},
+    {"group": "personal", "platform": "tiktok", "account": "@imarcadia", "url": "https://www.tiktok.com/@imarcadia/video/7512230746132614430", "title": "", "views": 107_400, "likes": 5424, "comments": 122, "featured": True},
     {"group": "personal", "platform": "tiktok", "account": "@imarcadia", "url": "https://www.tiktok.com/@imarcadia/video/7512900217310629150", "title": "", "views": 107_000, "likes": 1571, "comments": 73},
     {"group": "personal", "platform": "tiktok", "account": "@imarcadia", "url": "https://www.tiktok.com/@imarcadia/video/7426130791517785387", "title": "", "views": 88_200, "likes": 1177, "comments": 39},
     {"group": "personal", "platform": "tiktok", "account": "@imarcadia", "url": "https://www.tiktok.com/@imarcadia/video/7423521777474604331", "title": "", "views": 53_800, "likes": 3329, "comments": 39},
     {"group": "personal", "platform": "tiktok", "account": "@imarcadia", "url": "https://www.tiktok.com/@imarcadia/video/7406042487451651358", "title": "", "views": 10_500, "likes": 193, "comments": 11},
     {"group": "spiritual", "platform": "tiktok", "account": "@selfspiritualcrystals", "url": "https://www.tiktok.com/@selfspiritualcrystals/video/7263299594530901294", "title": "", "views": 22_500, "likes": 2753, "comments": 72},
-    {"group": "brand", "platform": "tiktok", "account": "@posit_pbc", "url": "https://www.tiktok.com/@posit_pbc/video/7351841687938895147", "title": "", "views": 275_900, "likes": 19_900, "comments": 144},
+    {"group": "brand", "platform": "tiktok", "account": "@posit_pbc", "url": "https://www.tiktok.com/@posit_pbc/video/7351841687938895147", "title": "", "views": 275_900, "likes": 19_900, "comments": 144, "featured": True},
     {"group": "brand", "platform": "tiktok", "account": "@posit_pbc", "url": "https://www.tiktok.com/@posit_pbc/photo/7440161825683115310", "title": "", "views": 164_200, "likes": 9716, "comments": 17},
-    {"group": "brand", "platform": "tiktok", "account": "@posit_pbc", "url": "https://www.tiktok.com/@posit_pbc/video/7350383179997531434", "title": "", "views": 128_000, "likes": 5798, "comments": 67},
+    {"group": "brand", "platform": "tiktok", "account": "@posit_pbc", "url": "https://www.tiktok.com/@posit_pbc/video/7350383179997531434", "title": "", "views": 128_000, "likes": 5798, "comments": 67, "featured": True},
     {"group": "brand", "platform": "tiktok", "account": "@posit_pbc", "url": "https://www.tiktok.com/@posit_pbc/video/7358584984447274282", "title": "", "views": 38_300, "likes": 1933, "comments": 7},
     {"group": "brand", "platform": "tiktok", "account": "@posit_pbc", "url": "https://www.tiktok.com/@posit_pbc/video/7434378117482876191", "title": "", "views": 33_500, "likes": 1449, "comments": 18},
     {"group": "brand", "platform": "tiktok", "account": "@posit_pbc", "url": "https://www.tiktok.com/@posit_pbc/video/7413572423108316446", "title": "", "views": 28_200, "likes": 1405, "comments": 12},

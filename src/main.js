@@ -1,7 +1,22 @@
 (function () {
-  // Keep the current page's tab visible in the scrollable mobile nav
-  var cur = document.querySelector('.nav-links a[aria-current="page"]');
-  if (cur && cur.scrollIntoView && window.innerWidth < 760) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+  // Mobile menu: a button opens a full-width panel. Esc or a link closes it and focus returns to the button.
+  var header = document.querySelector('.site-header');
+  var menuBtn = document.querySelector('.menu-btn');
+  var menu = document.getElementById('site-menu');
+  if (header && menuBtn && menu) {
+    var setMenu = function (open) {
+      header.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.querySelector('.menu-label').textContent = open ? 'Close' : 'Menu';
+      if (open) { var first = menu.querySelector('a'); if (first) first.focus(); }
+    };
+    menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && header.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); }
+    });
+    menu.addEventListener('click', function (ev) { if (ev.target.closest('a')) setMenu(false); });
+    window.addEventListener('resize', function () { if (window.innerWidth > 760 && header.classList.contains('menu-open')) setMenu(false); });
+  }
 
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();

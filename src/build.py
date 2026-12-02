@@ -87,38 +87,61 @@ def ld(nodes):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": nodes}, indent=1) + "</script>"
 
 # ---------- chrome ----------
+# Nav items: (page key, label, fallback key). An item shows only once its page exists,
+# or points at its fallback until then, so the nav never links to a missing page.
+NAV = [("work", "Work", None), ("content", "Brand content", None), ("collabs", "Collabs", None),
+       ("consulting", "Consulting", "services"), ("about", "About", None)]
+
+def has(key):
+    return key in PAGES
+
+def go(key, fallback=None):
+    """Link to a page, or to its fallback while that page is not built yet."""
+    return L(key) if has(key) else L(fallback or "contact")
+
 def header(active):
-    items = [("work", "Work"), ("services", "Services"), ("about", "About"), ("faq", "FAQ")]
     cur = ' aria-current="page"'
-    lis = "".join(f'<li><a href="{L(k)}"{cur if active == k else ""}>{t}</a></li>' for k, t in items)
+    lis = []
+    for k, t, fb in NAV:
+        if has(k) or (fb and has(fb)):
+            target = k if has(k) else fb
+            lis.append(f'<li><a href="{L(target)}"{cur if active in (k, target) else ""}>{t}</a></li>')
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap nav">
 <a class="brand" href="{L("home")}" aria-label="{BRAND} home">{LEAF}<span class="brand-name">minty <i>ideas</i></span></a>
-<nav aria-label="Main" class="nav-scroll"><ul class="nav-links">{lis}</ul></nav>
-<a class="btn btn-primary nav-cta" href="{L("contact")}">Book a call</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-icon" aria-hidden="true"></span><span class="menu-label">Menu</span></button>
+<nav aria-label="Main" class="nav-menu" id="site-menu"><ul class="nav-links">{"".join(lis)}</ul>
+<a class="btn btn-primary nav-cta" href="{L("contact")}">Get in touch</a></nav>
 </div></header>'''
 
 def footer():
-    svc = "".join(f'<li><a href="{L(s["key"])}">{e(s["short"])}</a></li>' for s in SERVICES)
+    work = [(L("content"), "Brand content") if has("content") else None,
+            (L("collabs"), "Creator collabs") if has("collabs") else None,
+            (go("consulting", "services"), "Consulting"),
+            (L("work"), "Work"), (L("contact"), "Contact")]
+    about = [(L("about"), "About Tyler"), (L("faq"), "FAQ"), (L("privacy"), "Privacy") if has("privacy") else None]
+    li = lambda items: "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in filter(None, items))
     soc = "".join(f'<li><a href="{u}" rel="me noopener" target="_blank">{n}</a></li>' for n, u in SOCIALS)
     return f'''<footer class="site-footer"><div class="wrap">
 <div class="foot-grid">
 <div><a class="brand" href="{L("home")}">{LEAF}<span class="brand-name">minty <i>ideas</i></span></a>
-<p>Marketing consulting, short-form video, and community growth on TikTok, LinkedIn, and YouTube. Based in {CITY}, Arizona. Working with clients everywhere.</p>
-<p><a class="email-line" style="font-size:1.25rem" href="mailto:{EMAIL_GENERAL}">{EMAIL_GENERAL}</a></p>
-<p>Brand collabs and UGC: <a class="email-line" href="mailto:{EMAIL_COLLABS}">{EMAIL_COLLABS}</a></p></div>
-<div><h4>Services</h4><ul>{svc}</ul></div>
-<div><h4>Company</h4><ul><li><a href="{L("work")}">Work</a></li><li><a href="{L("about")}">About Tyler</a></li><li><a href="{L("faq")}">FAQ</a></li><li><a href="{L("contact")}">Contact</a></li>{soc}</ul></div>
+<p>UGC, product imagery, and demos for brands. Organic social strategy for teams on TikTok, YouTube, and LinkedIn. Based in {CITY}, Arizona.</p>
+<dl class="foot-mail">
+<div><dt>Brand collabs and UGC</dt><dd><a class="email-line" href="mailto:{EMAIL_COLLABS}">{EMAIL_COLLABS}</a></dd></div>
+<div><dt>Consulting and everything else</dt><dd><a class="email-line" href="mailto:{EMAIL_GENERAL}">{EMAIL_GENERAL}</a></dd></div>
+</dl></div>
+<div><h4>Work with me</h4><ul>{li(work)}</ul></div>
+<div><h4>About</h4><ul>{li(about)}</ul></div>
+<div><h4>Follow</h4><ul>{soc}</ul></div>
 </div>
 <div class="legal"><span>&copy; <span data-year>{date.today().year}</span> {BRAND}. All rights reserved.</span><span>{CITY}, Arizona</span></div>
 </div></footer>'''
 
-def cta(heading="Let's make something people <em>want</em> to watch.", body="Tell me what you are building and where you want to grow. I will reply within two business days with next steps."):
+def cta(heading="Let's make something people <em>want</em> to watch.", body="Brands, pitch a collab. Teams, tell me where you want to grow. I reply within two business days."):
     return f'''<section><div class="wrap"><div class="cta">
-<span class="eyebrow">Work with Minty Ideas</span>
 <h2>{heading}</h2><p>{body}</p>
-<div class="row"><a class="btn btn-primary" href="{L("contact")}">Start a project <span class="arrow">&rarr;</span></a></div>
-<a class="email-line" href="mailto:{EMAIL_GENERAL}">{EMAIL_GENERAL}</a>
+<div class="row"><a class="btn btn-primary" href="{go("collabs")}">Pitch a collab</a><a class="btn btn-ghost" href="{go("consulting", "contact")}">Get strategy help</a></div>
+<p class="cta-mail">Or email <a class="email-line" href="mailto:{EMAIL_COLLABS}">{EMAIL_COLLABS}</a> for collabs, <a class="email-line" href="mailto:{EMAIL_GENERAL}">{EMAIL_GENERAL}</a> for everything else.</p>
 </div></div></section>'''
 
 def page(key, title, desc, body, schema_nodes, active=None, noindex=False):
@@ -132,6 +155,7 @@ def page(key, title, desc, body, schema_nodes, active=None, noindex=False):
 <html lang="en"{preview_attr}>
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -218,17 +242,21 @@ def testimonials_html():
 def build_home():
     global TOP
     TOP = max(WORK_VIDEOS, key=lambda v: v["views"])
-    title = "Minty Ideas | Short-Form Video and Social Media Marketing Consultant"
-    desc = "Minty Ideas is a marketing consultancy specializing in short-form video and community growth on TikTok, LinkedIn, and YouTube, plus strategy and website revamps. Based in Tempe, AZ."
-    home_faqs = GENERAL_FAQS[:1] + GENERAL_FAQS[3:5] + GENERAL_FAQS[6:8]
+    title = "Minty Ideas | UGC Creator and Organic Social Strategy"
+    desc = "Tyler Minear makes UGC, product photos, and demos for brands, and helps teams grow organic audiences on TikTok, YouTube, and LinkedIn. Based in Tempe, AZ."
+    tv, _, _, tn = totals()
+    bv = totals("brand")[0]
+    featured = [v for v in WORK_VIDEOS if v.get("featured")]
+    portrait = (f'<img src="{asset(HEADSHOT)}" alt="Tyler Minear, founder of Minty Ideas" width="800" height="1000" loading="lazy">'
+                if HEADSHOT else '<span aria-hidden="true">TM</span>')
+    quotes = testimonials_html()
+    quotes_sec = f'<section><div class="wrap">{quotes}</div></section>' if quotes else ""
     body = f'''
 <section class="hero"><div class="wrap hero-grid">
 <div class="hero-copy">
-<span class="eyebrow">Marketing consulting and short-form video</span>
 <h1>Content people <em>stop scrolling</em> for.</h1>
-<p class="lede">Minty Ideas is a marketing consultancy that helps brands and founders grow engaged communities on TikTok, LinkedIn, and YouTube. Strategy, short-form video content creation, and website revamps, all from one partner.</p>
-<div class="row"><a class="btn btn-primary" href="{L("contact")}">Book an intro call <span class="arrow">&rarr;</span></a><a class="btn btn-ghost" href="{L("services")}">Explore services</a></div>
-<ul class="hero-meta"><li>Short-form video</li><li>TikTok</li><li>LinkedIn</li><li>YouTube</li><li>Strategy</li><li>Website revamps</li></ul>
+<p class="lede">I'm Tyler Minear. I make UGC, product photos, and demos that brands post on their own channels, and I help teams grow organic audiences on TikTok, YouTube, and LinkedIn.</p>
+<div class="row"><a class="btn btn-primary" href="{go("collabs")}">Pitch a collab</a><a class="btn btn-ghost" href="{go("consulting", "services")}">Get strategy help</a></div>
 </div>
 <div class="hero-visual" aria-hidden="true">
 <div class="phone"><div class="screen">
@@ -242,64 +270,64 @@ def build_home():
 </div>
 </div></section>
 
-<div class="strip"><div class="wrap"><ul><li>Where I grow audiences</li><li>TikTok</li><li>LinkedIn</li><li>YouTube</li><li>YouTube Shorts</li><li>Instagram Reels</li></ul></div></div>
+<div class="proof"><div class="wrap"><p><b>{fmt(tv)}</b> organic TikTok views across {tn} videos, including <b>{fmt(TOP["views"])}</b> on one of mine and <b>{fmt(bv)}</b> for Posit PBC.</p></div></div>
 
-<section class="paper" id="services"><div class="wrap">
-<div class="section-head"><span class="eyebrow">Services</span><h2>Everything you need to be <em>seen</em>, followed, and found.</h2>
-<p class="lede">Hire Minty Ideas for one piece or the whole system: a strategy, a content engine, a growing community, and a website that turns attention into customers.</p></div>
-{service_cards()}
-</div></section>
+<section class="offers" id="offers" aria-label="Two ways to work together">
+<div class="offer offer-brands"><div class="offer-in">
+<span class="eyebrow">For brands</span>
+<h2>Content made to be <em>posted</em>.</h2>
+<ul class="offer-list">
+<li><b>UGC videos</b> for your own channels</li>
+<li><b>Product photography</b> with a clean, editorial look</li>
+<li><b>Demos and tutorials</b> that show the product working</li>
+<li><b>Posts on my channels:</b> @imarcadia, @arcadianail, and @429toomanytabs</li>
+</ul>
+<div class="row"><a class="btn btn-primary" href="{go("collabs")}">Pitch a collab</a></div>
+<p class="offer-note">Brand inquiries go to <a href="mailto:{EMAIL_COLLABS}">{EMAIL_COLLABS}</a></p>
+</div></div>
+<div class="offer offer-teams"><div class="offer-in">
+<span class="eyebrow">For teams</span>
+<h2>Organic social that <em>grows</em>.</h2>
+<ul class="offer-list">
+<li><b>Social audits</b> of what's working and what isn't</li>
+<li><b>Strategy sprints</b> to set audience, pillars, and a posting plan</li>
+<li><b>Monthly advisory</b> with a read-out on what to make next</li>
+<li><b>TikTok, YouTube, and LinkedIn,</b> including Shorts</li>
+</ul>
+<div class="row"><a class="btn btn-dark" href="{go("consulting", "services")}">Get strategy help</a></div>
+<p class="offer-note">Consulting inquiries go to <a href="mailto:{EMAIL_GENERAL}">{EMAIL_GENERAL}</a></p>
+</div></div>
+</section>
 
 <section class="work-teaser"><div class="wrap">
-<div class="section-head"><span class="eyebrow">Selected work</span><h2>Videos people <em>actually</em> watched.</h2>
-<p class="lede">Viral TikToks from my own account and brand content for Posit PBC. Press play to watch right here.</p></div>
-{video_grid(sorted([v for v in WORK_VIDEOS if v["group"] == "personal"], key=lambda v: -v["views"])[:2] + sorted([v for v in WORK_VIDEOS if v["group"] == "brand"], key=lambda v: -v["views"])[:2])}
-<div class="row mt-2"><a class="btn btn-primary" href="{L("work")}">See all work <span class="arrow">&rarr;</span></a></div>
+<div class="section-head"><h2>Videos people <em>actually</em> watched.</h2>
+<p class="lede">Viral TikToks from my own account and brand content I made for Posit PBC. Press play to watch here.</p></div>
+{video_grid(featured)}
+<div class="row mt-2"><a class="btn btn-ghost" href="{L("work")}">See all work</a></div>
 </div></section>
-
-<section><div class="wrap">
-<div class="section-head"><span class="eyebrow">The approach</span><h2>Every short video has three jobs.</h2>
-<p class="lede">Platforms reward videos people finish, rewatch, and share. That is why every script starts with the hook and works backward from what the viewer gets.</p></div>
-<div class="anatomy">
-<div><div class="bar"></div><span class="time">0:00 to 0:03</span><h3>Hook</h3><p>A line, a visual, or a question that earns the next ten seconds.</p></div>
-<div><div class="bar"></div><span class="time">0:03 to 0:40</span><h3>Payoff</h3><p>The useful, funny, or surprising part. One idea, delivered fast, with on-screen text for people watching on mute.</p></div>
-<div><div class="bar"></div><span class="time">Last 2 seconds</span><h3>Loop or ask</h3><p>An ending that loops back to the start, or one clear next step.</p></div>
-</div>
-</div></section>
-
+{quotes_sec}
 <section class="band"><div class="wrap">
-<div class="section-head"><span class="eyebrow">How it works</span><h2>Ideate. Create. <em>Share.</em></h2>
-<p class="lede">Every engagement follows the same three moves, whether we are building a TikTok presence from zero or rebuilding your website.</p></div>
+<div class="section-head"><h2>Ideate. Create. <em>Share.</em></h2>
+<p class="lede">Brand projects and consulting follow the same three moves.</p></div>
 {steps_html()}
 </div></section>
 
-<section><div class="wrap">
-<div class="section-head"><span class="eyebrow">Results</span><h2>Built for engagement, measured in <em>outcomes</em>.</h2></div>
-<div class="stats">
-<div class="stat"><b>{fmt(totals()[0])}</b><span>organic TikTok views across the {totals()[3]} videos on my <a href="{L("work")}">Work page</a></span></div>
-<div class="stat"><b>{fmt(max(v["views"] for v in WORK_VIDEOS))}</b><span>views on a single personal TikTok, with {fmt(max(WORK_VIDEOS, key=lambda v: v["views"])["comments"])} comments</span></div>
-<div class="stat"><b>{fmt(totals("brand")[0])}</b><span>views on TikToks made for Posit PBC, a B2B data science company</span></div>
-</div>
-{testimonials_html()}
-</div></section>
-
 <section class="paper"><div class="wrap split">
-<div class="portrait"><span>TM</span><!-- REPLACE: <img src="/tyler.jpg" alt="Tyler Minear, founder of Minty Ideas" width="800" height="1000"> --></div>
+<div class="portrait">{portrait}</div>
 <div class="stack" style="gap:1.4rem">
-<span class="eyebrow">Meet the founder</span>
 <h2>Campaign marketer by training. <em>Creator</em> by instinct.</h2>
-<p class="lede">I'm Tyler Minear. I've spent my career in B2B campaign marketing: account-based programs, paid media, and marketing automation. Alongside that, I've grown audiences on TikTok, LinkedIn, and YouTube. Minty Ideas brings both together: the discipline of a campaign plan and the instincts of someone who makes content people actually watch.</p>
-<div class="row"><a class="btn btn-primary" href="{L("about")}">More about Tyler <span class="arrow">&rarr;</span></a></div>
+<p class="lede">I spent years in B2B campaign marketing, then grew my own channels: skincare and fragrance on @imarcadia, Korean nail art on @arcadianail, and video essays on @429toomanytabs. Brands get a creator who thinks like a marketer. Teams get a strategist who still makes the content.</p>
+<div class="row"><a class="btn btn-dark" href="{L("about")}">More about Tyler</a></div>
 </div>
 </div></section>
 
 <section><div class="wrap split">
-<div class="section-head" style="margin:0"><span class="eyebrow">FAQ</span><h2>Common questions</h2><p class="lede">Straight answers about how Minty Ideas works.</p><div><a class="btn btn-ghost" href="{L("faq")}">All FAQs</a></div></div>
-{faq_html(home_faqs)}
+<div class="section-head" style="margin:0"><h2>Common questions</h2><p class="lede">Two for brands, two for teams.</p><div><a class="btn btn-ghost" href="{L("faq")}">All FAQs</a></div></div>
+{faq_html(HOME_FAQS)}
 </div></section>
 {cta()}
 '''
-    nodes = [business_node(), website_node(), person_node(), webpage_node("home", title, desc), faq_node(home_faqs)]
+    nodes = [business_node(), website_node(), person_node(), webpage_node("home", title, desc), faq_node(HOME_FAQS)]
     return page("home", title, desc, body, nodes, active="home")
 
 def build_services():
