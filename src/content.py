@@ -1,16 +1,32 @@
 """All site copy lives here so it is easy to edit. No em dashes in copy, per brand voice."""
 
 DOMAIN = "https://mintyideas.com"
-EMAIL = "Tyler@mintyideas.com"
+EMAIL_GENERAL = "Tyler@mintyideas.com"   # consulting, strategy, and general questions
+EMAIL_COLLABS = "collabs@mintyideas.com"  # UGC, product content, demos, sponsored posts, gifting, affiliate
+EMAIL = EMAIL_GENERAL  # kept so older code paths still work
+
+# GA4 Measurement ID (starts with G-). Filled in Phase 8. Analytics only loads in the prod build.
+GA_MEASUREMENT_ID = ""
+# Optional booking link for consulting intro calls (Google Calendar appointment page). Leave empty to hide.
+BOOKING_URL = ""
+
+# Old path -> new path. The build writes a redirect page at each old path so links never break.
+REDIRECTS = {}
+
+# Real quotes only. The testimonial section stays hidden while this list is empty.
+# Example shape: {"quote": "...", "name": "...", "title": "...", "company": "..."}
+TESTIMONIALS = []
 BRAND = "Minty Ideas"
 FOUNDER = "Tyler Minear"
 CITY, REGION = "Tempe", "AZ"
 
 # Add your profile URLs here (TikTok, LinkedIn, YouTube, Instagram). They feed the footer and schema.
 SOCIALS = [
-    # ("LinkedIn", "https://www.linkedin.com/in/YOUR-HANDLE"),
-    # ("TikTok", "https://www.tiktok.com/@YOUR-HANDLE"),
-    # ("YouTube", "https://www.youtube.com/@YOUR-HANDLE"),
+    ("TikTok @imarcadia", "https://www.tiktok.com/@imarcadia"),
+    ("TikTok @429toomanytabs", "https://www.tiktok.com/@429toomanytabs"),
+    ("TikTok @arcadianail", "https://www.tiktok.com/@arcadianail"),
+    ("YouTube", "https://www.youtube.com/@429toomanytabs"),
+    # ("LinkedIn", "https://www.linkedin.com/in/YOUR-HANDLE"),  # add Tyler's LinkedIn URL
 ]
 
 SERVICES = [
